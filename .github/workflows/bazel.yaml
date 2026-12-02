@@ -54,7 +54,7 @@ jobs:
               - 'resume/**'
       - name: Setup Typst
         if: steps.changes.outputs.resume == 'true'
-        uses: typst-community/setup-typst@v5
+        uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
       - name: Build PDF
         if: steps.changes.outputs.resume == 'true'
         run: typst compile resume/resume.typ cv.pdf
