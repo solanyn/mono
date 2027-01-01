@@ -11,10 +11,11 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/cronprint .
 
 # Stage 2: CUPS + ESC/P-R runtime.
 #
-# The Epson ET-2810 advertises IPP Everywhere but silently drops PWG raster
-# jobs. Reliable printing requires CUPS with the ESC/P-R driver, which
-# converts PDF/postscript to Epson's native protocol and sends it over a raw
-# AppSocket (port 9100). No TLS/IPP quirks on that path.
+# The Epson ET-2810 is ESC/P-R native: over IPP it only accepts PWG Raster
+# at 360x360 dpi (srgb_8/sgray_8) or application/vnd.epson.escpr, not PDF
+# or URF. CUPS with the ESC/P-R driver converts PDF/PostScript to Epson's
+# native protocol and sends it over a raw AppSocket (port 9100). No TLS/IPP
+# quirks on that path.
 FROM debian:bookworm-slim AS runtime
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \

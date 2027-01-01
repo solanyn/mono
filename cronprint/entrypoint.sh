@@ -3,8 +3,9 @@ set -eu
 
 # cronprint entrypoint: start CUPS, add the printer queue with the ESC/P-R
 # PPD, then exec the scheduler. See cronprint-epson-notes in the Obsidian
-# vault for why CUPS + escpr is required (the ET-2810 silently drops PWG
-# raster jobs sent directly over IPP).
+# vault. The ET-2810 only accepts IPP PWG Raster at 360x360 dpi in srgb_8
+# or sgray_8 (and no PDF/URF), so CUPS + the ESC/P-R driver over port 9100
+# gives robust arbitrary-document conversion via Epson's native protocol.
 
 mkdir -p /var/run/cups /var/spool/cups /var/cache/cups /etc/cups
 cupsd
@@ -25,10 +26,7 @@ fi
 # generates PPDs at install time; there are no static files to reference).
 ppd=$(lpinfo -m 2>/dev/null | grep -i escpr | grep -i "et-2810" | head -n1 | cut -d' ' -f1)
 if [ -z "$ppd" ]; then
-    ppd=$(lpinfo -m 2>/dev/null | grep -i escpr | head -n1 | cut -d' ' -f1)
-fi
-if [ -z "$ppd" ]; then
-    echo "no ESC/P-R PPD found for the Epson printer (lpinfo -m)" >&2
+    echo "no ESC/P-R PPD found for the Epson ET-2810 (lpinfo -m)" >&2
     exit 1
 fi
 
