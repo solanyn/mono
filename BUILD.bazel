@@ -9,3 +9,8 @@ wrangler_bin.wrangler_binary(
     name = "wrangler",
     data = [":node_modules/wrangler"],
 )
+
+alias(
+    name = "format",
+    actual = "//tools/lint:format",
+)
